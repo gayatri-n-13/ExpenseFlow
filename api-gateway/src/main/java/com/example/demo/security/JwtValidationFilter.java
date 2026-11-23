@@ -27,6 +27,11 @@ public class JwtValidationFilter extends OncePerRequestFilter {
 
         String path = request.getRequestURI();
 
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         // Let login/register through without a token
         if (path.startsWith("/auth/")) {
             filterChain.doFilter(request, response);

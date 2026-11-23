@@ -28,8 +28,9 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> body) {
         try {
-            String token = authService.login(body.get("username"), body.get("password"));
-            return ResponseEntity.ok(Map.of("token", token));
+            String username = body.get("username");
+            String token = authService.login(username, body.get("password"));
+            return ResponseEntity.ok(Map.of("token", token, "userId", authService.getUserId(username), "username", username));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
         }
