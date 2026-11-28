@@ -100,7 +100,7 @@
     padding: 16px 30px;
     border: none;
     border-radius: 12px;
-    background: #3978f6;
+    background: #70b6c8;
     color: white;
     font-size: 16px;
     font-weight: 700;
@@ -109,7 +109,7 @@
   }
   
   .get-started-btn:hover {
-    background: #2563eb;
+    background: #2f5f6f;
     transform: translateY(-3px);
   }
   

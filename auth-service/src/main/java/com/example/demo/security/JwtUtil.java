@@ -3,6 +3,8 @@ package com.example.demo.security;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
@@ -11,9 +13,14 @@ import java.util.Date;
 public class JwtUtil {
 
     // In production this should come from application.properties, not be hardcoded
-    private final SecretKey secretKey = Keys.hmacShaKeyFor(
-        "ThisIsASecretKeyForJWTGenerationChangeMe123456".getBytes()
-    );
+    private final SecretKey secretKey;
+
+    @Autowired
+    public JwtUtil(@Value("${app.jwt.secret:ThisIsASecretKeyForJWTGenerationChangeMe123456}") String jwtSecret) {
+        this.secretKey = Keys.hmacShaKeyFor(jwtSecret.getBytes());
+    }
+
+    public JwtUtil() { this("ThisIsASecretKeyForJWTGenerationChangeMe123456"); }
 
     private final long expirationMs = 3600000; // 1 hour
 

@@ -1,3 +1,4 @@
+
 package com.example.demo.service;
 
 import com.example.demo.client.CategoryClient;
@@ -31,5 +32,31 @@ public class ExpenseService {
 
     public List<Expense> getExpensesByUserId(Long userId) {
         return expenseRepository.findByUserId(userId);
+    }
+
+    // UPDATE
+    public Expense updateExpense(Long expenseId, Expense updatedExpense) {
+        Expense existing = expenseRepository.findById(expenseId)
+                .orElseThrow(() -> new RuntimeException("Expense not found"));
+
+        boolean valid = categoryClient.categoryExists(updatedExpense.getCategoryId());
+        if (!valid) {
+            throw new RuntimeException("Invalid categoryId: " + updatedExpense.getCategoryId());
+        }
+
+        existing.setUserId(updatedExpense.getUserId());
+        existing.setAmount(updatedExpense.getAmount());
+        existing.setDate(updatedExpense.getDate());
+        existing.setCategoryId(updatedExpense.getCategoryId());
+
+        return expenseRepository.save(existing);
+    }
+
+    // DELETE
+    public void deleteExpense(Long expenseId) {
+        if (!expenseRepository.existsById(expenseId)) {
+            throw new RuntimeException("Expense not found");
+        }
+        expenseRepository.deleteById(expenseId);
     }
 }

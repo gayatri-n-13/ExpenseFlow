@@ -24,6 +24,26 @@ public class AuthService {
         return userRepository.save(user);
     }
 
+    public User register(String username, String rawPassword, String email) {
+        User user = new User(username, passwordEncoder.encode(rawPassword), email);
+        return userRepository.save(user);
+    }
+
+    public User getUserById(Long userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+    }
+
+    public User updateEmail(Long userId, String email) {
+        User user = getUserById(userId);
+        user.setEmail(email);
+        return userRepository.save(user);
+    }
+
+    public Long getUserIdByUsername(String username) {
+        return getUserId(username);
+    }
+
     public String login(String username, String rawPassword) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));

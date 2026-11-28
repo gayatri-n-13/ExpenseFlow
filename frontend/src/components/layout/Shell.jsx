@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Activity, ArrowUpRight, Bell, ChartNoAxesCombined, ChevronDown, CircleUserRound, Command, CreditCard, LayoutDashboard, Menu, Search, Settings, Tags, X } from 'lucide-react'
+import { Activity, ArrowUpRight, Bell, ChartNoAxesCombined, ChevronDown, CircleUserRound, Command, CreditCard, LayoutDashboard, Menu, Search, Settings, Tags, X, TrendingUp } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 
-const nav = [{ label: 'Overview', to: '/', icon: LayoutDashboard }, { label: 'Expenses', to: '/expenses', icon: CreditCard }, { label: 'Categories', to: '/categories', icon: Tags }, { label: 'Reports', to: '/reports', icon: ChartNoAxesCombined }]
-const titles = { '/': ['Overview', 'Your financial picture, at a glance.'], '/expenses': ['Expenses', 'A clear view of where your money goes.'], '/categories': ['Categories', 'Organize spending into what matters.'], '/reports': ['Reports', 'Patterns that make better decisions easier.'], '/profile': ['Your profile', 'Your account, all in one place.'], '/settings': ['Settings', 'A few details about your workspace.'] }
+const nav = [{ label: 'Overview', to: '/', icon: LayoutDashboard }, { label: 'Expenses', to: '/expenses', icon: CreditCard }, { label: 'Categories', to: '/categories', icon: Tags }, { label: 'Reports', to: '/reports', icon: ChartNoAxesCombined }, { label: 'Expense Prediction', to: '/predictions', icon: TrendingUp }]
+const titles = { '/': ['Overview', 'Your financial picture, at a glance.'], '/expenses': ['Expenses', 'A clear view of where your money goes.'], '/categories': ['Categories', 'Organize spending into what matters.'], '/reports': ['Reports', 'Patterns that make better decisions easier.'], '/predictions': ['Expense Prediction', 'A month by month estimate based on your recorded spending.'], '/profile': ['Your profile', 'Your account, all in one place.'], '/settings': ['Settings', 'A few details about your workspace.'] }
 export function useToast() { const [toast, setToast] = useState(null); return { toast, notify: (message, type = 'success') => setToast({ message, type }), clear: () => setToast(null) } }
 export default function Shell({ children }) {
   const { user, logout } = useAuth(); const location = useLocation(); const navigate = useNavigate(); const [mobileOpen, setMobileOpen] = useState(false); const [searchOpen, setSearchOpen] = useState(false)

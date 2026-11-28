@@ -10,6 +10,7 @@ import Categories from './pages/Categories'
 import Reports from './pages/Reports'
 import Profile from './pages/Profile'
 import Settings from './pages/Settings'
+import Predictions from './pages/Predictions'
 
 function Protected({ children }) {
   const { token, user } = useAuth()
@@ -53,6 +54,7 @@ export default function App() {
       <Route path="/expenses" element={<PrivatePage><Expenses /></PrivatePage>} />
       <Route path="/categories" element={<PrivatePage><Categories /></PrivatePage>} />
       <Route path="/reports" element={<PrivatePage><Reports /></PrivatePage>} />
+      <Route path="/predictions" element={<PrivatePage><Predictions /></PrivatePage>} />
       <Route path="/profile" element={<PrivatePage><Profile /></PrivatePage>} />
       <Route path="/settings" element={<PrivatePage><Settings /></PrivatePage>} />
 

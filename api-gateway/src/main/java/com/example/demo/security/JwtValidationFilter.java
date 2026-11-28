@@ -7,6 +7,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import javax.crypto.SecretKey;
@@ -16,9 +18,14 @@ import java.io.IOException;
 public class JwtValidationFilter extends OncePerRequestFilter {
 
     // MUST match the exact same secret key used in Auth Service's JwtUtil
-    private final SecretKey secretKey = Keys.hmacShaKeyFor(
-        "ThisIsASecretKeyForJWTGenerationChangeMe123456".getBytes()
-    );
+    private final SecretKey secretKey;
+
+    @Autowired
+    public JwtValidationFilter(@Value("${app.jwt.secret:ThisIsASecretKeyForJWTGenerationChangeMe123456}") String jwtSecret) {
+        this.secretKey = Keys.hmacShaKeyFor(jwtSecret.getBytes());
+    }
+
+    public JwtValidationFilter() { this("ThisIsASecretKeyForJWTGenerationChangeMe123456"); }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
