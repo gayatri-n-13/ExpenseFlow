@@ -16,11 +16,12 @@ import org.springframework.mock.web.MockHttpServletResponse;
 
 class JwtValidationFilterTest {
 
-    private final JwtValidationFilter filter = new JwtValidationFilter();
+    private static final String TEST_JWT_SECRET = "test-only-jwt-signing-secret-32-bytes-min";
+    private final JwtValidationFilter filter = new JwtValidationFilter(TEST_JWT_SECRET);
 
     // Same secret as the filter and Auth Service
     private final SecretKey key = Keys.hmacShaKeyFor(
-            "ThisIsASecretKeyForJWTGenerationChangeMe123456".getBytes());
+            TEST_JWT_SECRET.getBytes());
 
     @Test
     void request_withoutToken_returns401() throws Exception {
@@ -55,6 +56,17 @@ class JwtValidationFilterTest {
     void authEndpoints_areOpenWithoutToken() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/auth/login");
         request.setRequestURI("/auth/login");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        filter.doFilter(request, response, new MockFilterChain());
+
+        assertEquals(200, response.getStatus());
+    }
+
+    @Test
+    void actuatorHealthProbe_isOpenWithoutToken() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/actuator/health/readiness");
+        request.setRequestURI("/actuator/health/readiness");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         filter.doFilter(request, response, new MockFilterChain());

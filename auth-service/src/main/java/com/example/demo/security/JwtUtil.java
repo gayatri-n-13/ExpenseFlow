@@ -12,15 +12,12 @@ import java.util.Date;
 @Component
 public class JwtUtil {
 
-    // In production this should come from application.properties, not be hardcoded
     private final SecretKey secretKey;
 
     @Autowired
-    public JwtUtil(@Value("${app.jwt.secret:ThisIsASecretKeyForJWTGenerationChangeMe123456}") String jwtSecret) {
+    public JwtUtil(@Value("${app.jwt.secret}") String jwtSecret) {
         this.secretKey = Keys.hmacShaKeyFor(jwtSecret.getBytes());
     }
-
-    public JwtUtil() { this("ThisIsASecretKeyForJWTGenerationChangeMe123456"); }
 
     private final long expirationMs = 3600000; // 1 hour
 

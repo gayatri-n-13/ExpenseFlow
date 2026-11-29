@@ -97,7 +97,7 @@ cd api-gateway && ./mvnw spring-boot:run
 cd frontend && npm run dev
 ```
 
-Before starting auth-service and the gateway with a non-default `JWT_SECRET`, export the exact same value in each terminal. Configure Gmail SMTP in the prediction-service terminal before starting it. Use a Google App Password for `SMTP_PASSWORD`, not the Gmail account password:
+Before starting auth-service, the gateway, and prediction-service, export the same `JWT_SECRET` value in each terminal (at least 32 bytes). Configure Gmail SMTP in the prediction-service terminal before starting it. Use a Google App Password for `SMTP_PASSWORD`, not the Gmail account password:
 
 ```bash
 export SMTP_HOST=smtp.gmail.com
@@ -189,3 +189,133 @@ This example uses a flat estimate for readability. Actual responses always conta
 To test delivery, set all five `SMTP_*` variables in the prediction-service environment, then generate a forecast with `POST /predictions/user/{userId}`. The authenticated user's registered email in Auth Service is the recipient. A successful JavaMailSender call returns `emailDeliveryStatus: "SENT"`; SMTP setup or delivery errors return `FAILED` with a useful message. Check the recipient inbox, including spam. Do not use GET for email testing.
 
 Start the frontend with `cd frontend && npm run dev`, sign in, and open **Expense Prediction** in the sidebar. Select **Predict Next Year** to view the chart and table and request the email. The frontend gets `userId` from its authenticated session and Axios adds the JWT automatically. A missing saved forecast is normal until the first generation.
+
+## Docker Compose
+
+### Prerequisites
+
+Install Docker Desktop, or Docker Engine with the Docker Compose v2 plugin. The images build Java 17 services and the React/Vite frontend.
+
+### Environment setup
+
+From the repository root, copy the example variables and edit the local secrets:
+
+```bash
+cp .env.example .env
+```
+
+Set a strong `POSTGRES_PASSWORD`, a random `JWT_SECRET` of at least 32 characters, and a Gmail App Password in `SMTP_PASSWORD`. The Gmail account username and sender default to `aarueedu67@gmail.com`. The Compose network uses the service name `postgres` and the existing database name `expense_tracker_db`; the username and password come from `POSTGRES_USER` and `POSTGRES_PASSWORD`. Do not commit `.env`.
+
+`VITE_API_BASE_URL` is compiled into the frontend and must be reachable by the browser. The default `http://localhost:8080` works when opening the app on the same machine as Docker. For a remote deployment, set it to the public browser-accessible gateway URL and set `CORS_ALLOWED_ORIGINS` to the frontend's exact origin before building.
+
+### Build and start
+
+```bash
+docker compose up --build -d
+docker compose ps
+```
+
+Compose waits for PostgreSQL, Eureka, and application health checks before starting dependent services. Spring services expose only the Actuator health endpoint; the readiness URL is used by their container health checks. Applications discover Eureka at `http://eureka-server:8761/eureka/` and connect to PostgreSQL at `postgres:5432` on the private Compose network. The gateway waits for its routed backend services to report healthy.
+
+### Access
+
+- Frontend: [http://localhost:5173](http://localhost:5173)
+- API Gateway: [http://localhost:8080](http://localhost:8080)
+- Eureka dashboard: [http://localhost:8761](http://localhost:8761)
+- PostgreSQL: `localhost:5433` by default for local database tools (set `POSTGRES_PUBLISHED_PORT` in `.env` to change the host port; containers always connect to `postgres:5432`)
+
+### Logs and shutdown
+
+```bash
+docker compose logs -f
+docker compose logs -f prediction-service
+docker compose down
+```
+
+PostgreSQL data is stored in the named `postgres_data` volume and survives `docker compose down` and container rebuilds. To intentionally remove the persisted database volume as well, run `docker compose down --volumes`; this permanently deletes the Compose database contents.
+
+The Docker PostgreSQL volume is separate from any PostgreSQL instance already running on the host. If existing local data must be used in the container, export it from the host database and restore it into the Compose database after the first startup; Compose does not automatically migrate host database contents.
+
+## Railway deployment
+
+Railway deployment uses one Railway service per application plus Railway's managed PostgreSQL service. Keep all services in the same Railway project and environment so private DNS and service variable references work. Railway private networking uses service names under `railway.internal`; public browser traffic must use a generated public domain instead. See [Railway private networking](https://docs.railway.com/networking/private-networking) and [variable references](https://docs.railway.com/variables).
+
+### Create the services and set their build roots
+
+Connect the same Git repository to eight Railway application services. Set each Root Directory and Dockerfile path as below. The Dockerfile path is relative to that Root Directory. Use the exact lowercase service names in the table so the variable references later match:
+
+Railway may suggest variables from the repository's root `.env.example`; do not bulk import its local placeholders into production. Enter Railway references and secrets as described below.
+
+| Railway service name | Root Directory | Dockerfile | `PORT` value | Public networking |
+| --- | --- | --- | --- | --- |
+| `eureka-server` | `/eureka-server` | `Dockerfile` | `8761` | Private |
+| `auth-service` | `/auth-service` | `Dockerfile` | `8081` | Private |
+| `category-service` | `/category-service` | `Dockerfile` | `8083` | Private |
+| `expense-service` | `/expense-service` | `Dockerfile` | `8082` | Private |
+| `report-service` | `/report-service` | `Dockerfile` | `8084` | Private |
+| `prediction-service` | `/prediction-service` | `Dockerfile` | `8085` | Private |
+| `api-gateway` | `/api-gateway` | `Dockerfile` | Do not set manually; Railway supplies `PORT` when its domain is generated | Public |
+| `frontend` | `/frontend` | `Dockerfile` | Do not set manually; Railway supplies `PORT` when its domain is generated | Public |
+
+The Java services bind to `0.0.0.0` and use `PORT` when set, with their existing local ports as defaults. Set the listed fixed `PORT` values on the six private Spring services so Eureka and the other private services have stable ports. The gateway is the only public Spring service and uses Railway's injected port. The frontend Nginx container also listens on Railway's injected port. Railway requires public services to listen on `0.0.0.0:$PORT`; see [Railway port configuration](https://docs.railway.com/networking/troubleshooting/application-failed-to-respond).
+
+Add a Railway-managed PostgreSQL service named exactly `postgres`. Do not enable public networking or a TCP Proxy for PostgreSQL. Generate public domains only for `api-gateway` and `frontend`; leave Eureka and all other backend services private.
+
+### Configure shared and service variables
+
+In Project Settings → Shared Variables, create one strong random `JWT_SECRET` (at least 32 characters) and share it with **auth-service**, **api-gateway**, and **prediction-service**. All three must receive the identical value. Never store it in this repository.
+
+On `eureka-server`, set:
+
+```text
+PORT=8761
+```
+
+On every Eureka client (**auth-service**, **category-service**, **expense-service**, **report-service**, **prediction-service**, and **api-gateway**), add this reference variable:
+
+```text
+EUREKA_SERVER_URL=http://${{eureka-server.RAILWAY_PRIVATE_DOMAIN}}:${{eureka-server.PORT}}/eureka/
+```
+
+Also set the client's registered hostname to its own generated private DNS name. This ensures load-balanced calls such as Prediction → Auth/Expense, Expense → Category, and Report → Expense resolve over Railway's private network:
+
+| Client service | Variable |
+| --- | --- |
+| `auth-service` | `EUREKA_INSTANCE_HOSTNAME=${{auth-service.RAILWAY_PRIVATE_DOMAIN}}` |
+| `category-service` | `EUREKA_INSTANCE_HOSTNAME=${{category-service.RAILWAY_PRIVATE_DOMAIN}}` |
+| `expense-service` | `EUREKA_INSTANCE_HOSTNAME=${{expense-service.RAILWAY_PRIVATE_DOMAIN}}` |
+| `report-service` | `EUREKA_INSTANCE_HOSTNAME=${{report-service.RAILWAY_PRIVATE_DOMAIN}}` |
+| `prediction-service` | `EUREKA_INSTANCE_HOSTNAME=${{prediction-service.RAILWAY_PRIVATE_DOMAIN}}` |
+| `api-gateway` | `EUREKA_INSTANCE_HOSTNAME=${{api-gateway.RAILWAY_PRIVATE_DOMAIN}}` |
+
+On each database-backed service (**auth-service**, **category-service**, **expense-service**, **report-service**, and **prediction-service**), add reference variables to the `postgres` service:
+
+```text
+PGHOST=${{postgres.PGHOST}}
+PGPORT=${{postgres.PGPORT}}
+PGUSER=${{postgres.PGUSER}}
+PGPASSWORD=${{postgres.PGPASSWORD}}
+PGDATABASE=${{postgres.PGDATABASE}}
+```
+
+The datasource configuration builds a JDBC URL from those Railway `PG*` variables. The same `PG*` settings can be supplied directly when running outside Railway; `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD` can also explicitly override them.
+
+Set these service-specific variables:
+
+| Service | Variables |
+| --- | --- |
+| `prediction-service` | `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_USERNAME`, `SMTP_PASSWORD` (Google App Password), and `SMTP_FROM=aarueedu67@gmail.com`. Enter the username and App Password in Railway's Variables UI; do not commit them. |
+| `api-gateway` | After generating the frontend domain, set `CORS_ALLOWED_ORIGINS=https://${{frontend.RAILWAY_PUBLIC_DOMAIN}}`. |
+| `frontend` | After generating the gateway domain, set `VITE_API_BASE_URL=https://${{api-gateway.RAILWAY_PUBLIC_DOMAIN}}`. This is a build-time variable and the frontend Dockerfile declares it as `ARG`, so Railway embeds the generated Gateway URL into the Vite bundle. |
+
+Do not set a production URL in source code. The frontend's `localhost` fallback is enabled only in Vite development; the container build fails if `VITE_API_BASE_URL` is missing.
+
+### Deploy order and health checks
+
+Deploy PostgreSQL, then Eureka, then the five backend services, then API Gateway. Eureka clients use its Railway private domain and can retry registration while Eureka starts. In each Spring service's Settings → Deploy, set Healthcheck Path to `/actuator/health/readiness`. The application exposes only the Actuator health endpoint; the gateway and Auth Service permit unauthenticated access to that status endpoint for health checks while JWT protection remains on application routes.
+
+Generate a public domain for `api-gateway`, then set `VITE_API_BASE_URL` on the frontend service using the generated `RAILWAY_PUBLIC_DOMAIN` reference and deploy `frontend`. Once Railway generates the frontend domain, set `CORS_ALLOWED_ORIGINS` on `api-gateway` using the frontend's `RAILWAY_PUBLIC_DOMAIN` reference and redeploy the gateway. Set the frontend Healthcheck Path to `/`. Do not copy a guessed or hardcoded Railway domain. Open the generated frontend domain to use the app.
+
+Railway private DNS and reference variables are environment-scoped. Create these services in the same Railway environment, and adjust the service-name portion of any `${{service.variable}}` reference if you choose different Railway service names.
+
+Railway's managed database starts separately from the Docker Compose `postgres_data` volume and does not automatically import local data. If existing expenses must be migrated, export the current PostgreSQL database and import it into Railway PostgreSQL before switching users to the deployed application.

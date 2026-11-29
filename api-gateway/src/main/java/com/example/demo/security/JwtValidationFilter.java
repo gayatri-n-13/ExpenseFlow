@@ -21,11 +21,9 @@ public class JwtValidationFilter extends OncePerRequestFilter {
     private final SecretKey secretKey;
 
     @Autowired
-    public JwtValidationFilter(@Value("${app.jwt.secret:ThisIsASecretKeyForJWTGenerationChangeMe123456}") String jwtSecret) {
+    public JwtValidationFilter(@Value("${app.jwt.secret}") String jwtSecret) {
         this.secretKey = Keys.hmacShaKeyFor(jwtSecret.getBytes());
     }
-
-    public JwtValidationFilter() { this("ThisIsASecretKeyForJWTGenerationChangeMe123456"); }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -35,6 +33,12 @@ public class JwtValidationFilter extends OncePerRequestFilter {
         String path = request.getRequestURI();
 
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        // Health probes expose status only and must be reachable by the container runtime.
+        if (path.equals("/actuator/health") || path.startsWith("/actuator/health/")) {
             filterChain.doFilter(request, response);
             return;
         }

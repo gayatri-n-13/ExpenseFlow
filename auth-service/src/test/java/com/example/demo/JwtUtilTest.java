@@ -15,7 +15,8 @@ import io.jsonwebtoken.security.Keys;
 
 class JwtUtilTest {
 
-    private final JwtUtil jwtUtil = new JwtUtil();
+    private static final String TEST_JWT_SECRET = "test-only-jwt-signing-secret-32-bytes-min";
+    private final JwtUtil jwtUtil = new JwtUtil(TEST_JWT_SECRET);
 
     @Test
     void generateToken_thenExtractUsername_returnsSameUsername() {
@@ -53,7 +54,7 @@ class JwtUtilTest {
     @Test
     void validateToken_expiredToken_returnsFalse() {
         SecretKey sameKey = Keys.hmacShaKeyFor(
-                "ThisIsASecretKeyForJWTGenerationChangeMe123456".getBytes());
+                TEST_JWT_SECRET.getBytes());
         String expired = Jwts.builder()
                 .subject("riya")
                 .issuedAt(new Date(System.currentTimeMillis() - 120000))
