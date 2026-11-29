@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ExpenseFlow | Take Control of Your Money</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background: #10101f;
+    color: white;
+    min-height: 100vh;
+}
+
+nav {
+    height: 85px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8%;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.logo span {
+    color: #ff9f43;
+}
+
+.nav-links {
+    display: flex;
+    gap: 35px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #b9b9c9;
+    font-size: 14px;
+}
+
+.nav-links a:hover {
+    color: #ff9f43;
+}
+
+.login {
+    border: 1px solid #ff9f43;
+    padding: 10px 23px;
+    border-radius: 8px;
+    color: #ff9f43 !important;
+}
+
+.hero {
+    min-height: calc(100vh - 85px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 60px 8%;
+    gap: 50px;
+}
+
+.hero-content {
+    max-width: 580px;
+}
+
+.tag {
+    display: inline-block;
+    background: #28243a;
+    color: #ffad55;
+    padding: 10px 18px;
+    border-radius: 30px;
+    font-size: 13px;
+    margin-bottom: 28px;
+}
+
+h1 {
+    font-size: clamp(42px, 6vw, 70px);
+    line-height: 1.12;
+    letter-spacing: -2px;
+    margin-bottom: 25px;
+}
+
+h1 span {
+    color: #ff9f43;
+}
+
+.hero-content p {
+    color: #aaaabd;
+    font-size: 17px;
+    line-height: 1.8;
+    margin-bottom: 35px;
+}
+
+.buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 15px 30px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.primary {
+    background: #ff9f43;
+    color: #151525;
+}
+
+.primary:hover {
+    background: #ffb66d;
+    transform: translateY(-3px);
+}
+
+.secondary {
+    border: 1px solid #55556b;
+    color: white;
+}
+
+.secondary:hover {
+    border-color: #ff9f43;
+}
+
+/* Visual */
+.hero-visual {
+    width: 430px;
+    height: 430px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #453052, #24213d 55%, #10101f 75%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.money-card {
+    width: 290px;
+    background: linear-gradient(140deg, #303052, #1d1d36);
+    border: 1px solid #55516c;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 25px 60px #0008;
+    transform: rotate(-5deg);
+}
+
+.money-card small {
+    color: #aaaabd;
+}
+
+.money-card h2 {
+    font-size: 35px;
+    margin: 15px 0;
+}
+
+.money-card .growth {
+    color: #48d6a0;
+    font-size: 14px;
+}
+
+.bar {
+    height: 7px;
+    background: #46465f;
+    border-radius: 10px;
+    margin-top: 25px;
+    overflow: hidden;
+}
+
+.bar div {
+    width: 72%;
+    height: 100%;
+    background: #ff9f43;
+    border-radius: 10px;
+}
+
+.float {
+    position: absolute;
+    background: #272740;
+    border: 1px solid #484862;
+    padding: 16px 20px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px #0005;
+}
+
+.float.one {
+    top: 55px;
+    right: -15px;
+}
+
+.float.two {
+    bottom: 55px;
+    left: -25px;
+    color: #48d6a0;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #77778d;
+    font-size: 12px;
+}
+
+@media(max-width: 900px) {
+    .hero {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .hero-content {
+        max-width: 650px;
+    }
+
+    .buttons {
+        justify-content: center;
+    }
+
+    .hero-visual {
+        width: 340px;
+        height: 340px;
+        margin: 20px 0 40px;
+    }
+
+    .money-card {
+        width: 240px;
+    }
+
+    .nav-links {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">Expense<span>Flow.</span></div>
+
+    <div class="nav-links">
+        <a href="#">Home</a>
+        <a href="#">Features</a>
+        <a href="#">About</a>
+        <a href="#">Contact</a>
+    </div>
+
+    <a href="#" class="login">Login</a>
+</nav>
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <div class="tag">✦ SMARTER MONEY MANAGEMENT</div>
+
+        <h1>
+            Take Control of Your Money.
+            <span>Own Your Future.</span>
+        </h1>
+
+        <p>
+            Managing money shouldn't be complicated.
+            Track your expenses, monitor your income,
+            and make smarter financial decisions —
+            all in one place.
+        </p>
+
+        <div class="buttons">
+            <a href="#" class="btn primary">Get Started →</a>
+            <a href="#" class="btn secondary">Explore Features</a>
+        </div>
+
+    </div>
+
+    <div class="hero-visual">
+
+        <div class="money-card">
+            <small>TOTAL SAVINGS</small>
+            <h2>₹48,500</h2>
+            <div class="growth">↗ +12.8% this month</div>
+
+            <div class="bar">
+                <div></div>
+            </div>
+
+            <small style="display:block;margin-top:12px;">
+                Your financial journey starts here.
+            </small>
+        </div>
+
+        <div class="float one">💰 Smart Tracking</div>
+        <div class="float two">↗ Better Savings</div>
+
+    </div>
+
+</section>
+
+<footer>
+    © 2026 ExpenseFlow. All rights reserved.
+</footer>
+
+</body>
+</html>
